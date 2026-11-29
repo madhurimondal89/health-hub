@@ -67,6 +67,18 @@ function generateSchema(title, description, urlPath, isApp = true) {
             "url": fullUrl,
             "operatingSystem": "Any",
             "applicationCategory": "HealthApplication",
+            "datePublished": "2025-11-01",
+            "dateModified": "2026-11-29",
+            "author": {
+                "@type": "Organization",
+                "name": "Health Hub Research Team",
+                "url": BASE_URL
+            },
+            "isBasedOn": [
+                "https://www.who.int/health-topics",
+                "https://www.cdc.gov/healthyweight/assessing/index.html",
+                "https://www.heart.org/en/health-topics"
+            ],
             "offers": {
                 "@type": "Offer",
                 "price": "0",
@@ -97,6 +109,17 @@ function generateSchema(title, description, urlPath, isApp = true) {
     return JSON.stringify(schema);
 }
 
+// Helper Function: Format SEO Title within ideal 50-60 character range
+function formatSeoTitle(calcTitle) {
+    const withFree = `${calcTitle} - Free Online | Health Hub`;
+    if (withFree.length <= 60) return withFree;
+    const withBrand = `${calcTitle} | Health Hub`;
+    if (withBrand.length <= 65) return withBrand;
+    const clean = calcTitle.replace(/\s*\([^)]*\)\s*/g, ' ').replace(/\s+/g, ' ').trim();
+    const shortTitle = `${clean} | Health Hub`;
+    return shortTitle.length <= 65 ? shortTitle : clean.slice(0, 60).trim();
+}
+
 // Home Route
 app.get('/', (req, res) => {
     const calcList = Object.keys(masterCalculators).map(key => ({
@@ -115,7 +138,7 @@ app.get('/', (req, res) => {
         categoryCounts[c.category] = (categoryCounts[c.category] || 0) + 1;
     });
 
-    const title = 'Health Hub - 500+ Free Online Health, Fitness & Medical Calculators';
+    const title = 'Health Hub: 540+ Free Health & Fitness Calculators';
     const desc = `Free collection of ${calcList.length}+ online health, fitness, diet, and clinical calculators. Calculate BMI, BMR, TDEE, Calories, Macros, Body Fat, Sleep, Due Date, and Vitals instantly.`;
 
     const homeFaqs = [
@@ -190,6 +213,30 @@ app.get('/robots.txt', (req, res) => {
 app.get('/llms.txt', (req, res) => {
     res.type('text/plain');
     res.sendFile(path.join(__dirname, 'public', 'llms.txt'));
+});
+
+app.get('/llms-full.txt', (req, res) => {
+    res.type('text/plain; charset=utf-8');
+    let out = `# Health Hub - Full Calculator Directory\n`;
+    out += `> Complete index of ${Object.keys(masterCalculators).length} free, evidence-based online health, fitness, nutrition, and clinical calculators.\n\n`;
+    out += `- Website: ${BASE_URL}/\n`;
+    out += `- Sitemap: ${BASE_URL}/sitemap.xml\n`;
+    out += `- Disclaimer: ${BASE_URL}/disclaimer\n\n`;
+
+    Object.keys(categoryMeta).forEach(catKey => {
+        const cat = categoryMeta[catKey];
+        const items = Object.keys(masterCalculators).filter(slug => masterCalculators[slug].category === catKey);
+        if (items.length > 0) {
+            out += `## ${cat.name} (${items.length})\n`;
+            items.forEach(slug => {
+                const c = masterCalculators[slug];
+                out += `- [${c.title}](${BASE_URL}/${slug}): ${c.description}\n`;
+            });
+            out += `\n`;
+        }
+    });
+
+    res.send(out);
 });
 
 // ==========================================================================
@@ -413,7 +460,7 @@ app.get('/:calculator', (req, res, next) => {
     });
 
     const viewPayload = {
-        title: `${calcData.title} - Free Online Health Calculator | Health Hub`,
+        title: formatSeoTitle(calcData.title),
         calculatorName: calcData.title,
         description: calcData.description,
         category: calcData.category,

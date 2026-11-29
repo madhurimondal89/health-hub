@@ -7,7 +7,7 @@
             <div class="hero-glow"></div>
             
             <div class="hero-badge">
-                <span>⚡</span> <%= calculators.length %>+ Medically Verified · Free · Instant Health Calculators
+                <span>⚡</span> <%= calculators.length %>+ Evidence-Based · Free · Instant Health Calculators
             </div>
 
             <h1 class="hero-title">
@@ -324,21 +324,13 @@
 
         <div class="calc-grid" id="calculators-container">
             <% calculators.forEach(function(calc) { %>
-                <a 
-                    href="<%= calc.url %>" 
-                    class="calc-card" 
-                    data-category="<%= calc.category %>"
-                    data-name="<%= calc.name.toLowerCase() %>"
-                    data-desc="<%= calc.description.toLowerCase() %>"
-                    data-tags="<%= (calc.tags || []).join(' ').toLowerCase() %>"
-                >
+                <a href="<%= calc.url %>" class="calc-card" data-category="<%= calc.category %>">
                     <div class="card-top">
                         <div class="card-icon-box"><%= calc.icon %></div>
                         <span class="card-category-tag"><%= calc.categoryName %></span>
                     </div>
                     <h3><%= calc.name %></h3>
                     <p><%= calc.description %></p>
-                    
                     <% if (calc.tags && calc.tags.length > 0) { %>
                         <div class="card-tags">
                             <% calc.tags.slice(0, 3).forEach(function(tag) { %>
@@ -346,7 +338,6 @@
                             <% }); %>
                         </div>
                     <% } %>
-
                     <div class="card-action">
                         <span>Calculate Now</span>
                         <span>→</span>
@@ -419,12 +410,8 @@
 
         cards.forEach(card => {
             const cardCat = card.getAttribute('data-category');
-            const cardName = card.getAttribute('data-name');
-            const cardDesc = card.getAttribute('data-desc');
-            const cardTags = card.getAttribute('data-tags');
-
             const matchesCat = (activeCategory === 'all' || cardCat === activeCategory);
-            const matchesSearch = !query || cardName.includes(query) || cardDesc.includes(query) || cardTags.includes(query);
+            const matchesSearch = !query || card.textContent.toLowerCase().includes(query);
 
             if (matchesCat && matchesSearch) {
                 card.style.display = 'flex';
