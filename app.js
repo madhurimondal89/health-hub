@@ -15,9 +15,21 @@ app.disable('x-powered-by');
 app.use(compression());
 
 app.use((req, res, next) => {
+    res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains; preload');
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('X-Frame-Options', 'SAMEORIGIN');
     res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    res.setHeader(
+        'Content-Security-Policy',
+        "default-src 'self'; " +
+        "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com https://www.google-analytics.com https://pagead2.googlesyndication.com https://cdn.jsdelivr.net https://*.googlesyndication.com https://*.doubleclick.net https://*.google.com; " +
+        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; " +
+        "font-src 'self' data: https://fonts.gstatic.com; " +
+        "img-src 'self' data: https:; " +
+        "connect-src 'self' https:; " +
+        "frame-src 'self' https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://*.googlesyndication.com https://*.google.com; " +
+        "upgrade-insecure-requests"
+    );
     next();
 });
 
@@ -60,6 +72,25 @@ function generateSchema(title, description, urlPath, isApp = true) {
         ]
     };
 
+    schema["@graph"].push({
+        "@type": "MedicalWebPage",
+        "name": title,
+        "url": fullUrl,
+        "description": description,
+        "datePublished": "2025-11-01",
+        "dateModified": "2026-11-30",
+        "lastReviewed": "2026-11-30",
+        "reviewedBy": {
+            "@type": "Organization",
+            "name": "Health Hub Editorial & Clinical Research Team",
+            "url": BASE_URL
+        },
+        "mainContentOfPage": {
+            "@type": "WebPageElement",
+            "cssSelector": "main"
+        }
+    });
+
     if (isApp) {
         schema["@graph"].push({
             "@type": "SoftwareApplication",
@@ -68,7 +99,7 @@ function generateSchema(title, description, urlPath, isApp = true) {
             "operatingSystem": "Any",
             "applicationCategory": "HealthApplication",
             "datePublished": "2025-11-01",
-            "dateModified": "2026-11-29",
+            "dateModified": "2026-11-30",
             "author": {
                 "@type": "Organization",
                 "name": "Health Hub Research Team",
@@ -139,7 +170,7 @@ app.get('/', (req, res) => {
     });
 
     const title = 'Health Hub: 540+ Free Health & Fitness Calculators';
-    const desc = `Free collection of ${calcList.length}+ online health, fitness, diet, and clinical calculators. Calculate BMI, BMR, TDEE, Calories, Macros, Body Fat, Sleep, Due Date, and Vitals instantly.`;
+    const desc = `Free ${calcList.length}+ online health, fitness & clinical calculators. Instantly calculate BMI, BMR, TDEE, calories, macros, body fat, sleep, and due dates.`;
 
     const homeFaqs = [
         { q: 'Are all 500+ health calculators on Health Hub free?', a: 'Yes, 100% free! Every calculator on Health Hub is accessible to everyone with zero subscriptions, paywalls, or accounts needed.' },
