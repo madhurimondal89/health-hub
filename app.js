@@ -142,13 +142,15 @@ function generateSchema(title, description, urlPath, isApp = true) {
 
 // Helper Function: Format SEO Title within ideal 50-60 character range
 function formatSeoTitle(calcTitle) {
-    const withFree = `${calcTitle} - Free Online | Health Hub`;
+    const normalized = String(calcTitle).replace(/(\bCalculator)(\s+\1)+/gi, '$1').replace(/\s+/g, ' ').trim();
+    const withFree = `${normalized} - Free Online | Health Hub`;
     if (withFree.length <= 60) return withFree;
-    const withBrand = `${calcTitle} | Health Hub`;
-    if (withBrand.length <= 65) return withBrand;
-    const clean = calcTitle.replace(/\s*\([^)]*\)\s*/g, ' ').replace(/\s+/g, ' ').trim();
+    const withBrand = `${normalized} | Health Hub`;
+    if (withBrand.length <= 60) return withBrand;
+    const clean = normalized.replace(/\s*\([^)]*\)\s*/g, ' ').replace(/\s+/g, ' ').trim();
     const shortTitle = `${clean} | Health Hub`;
-    return shortTitle.length <= 65 ? shortTitle : clean.slice(0, 60).trim();
+    if (shortTitle.length <= 60) return shortTitle;
+    return `${clean.slice(0, 47).trim()} | Health Hub`;
 }
 
 // Home Route

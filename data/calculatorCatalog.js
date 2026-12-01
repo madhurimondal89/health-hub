@@ -592,12 +592,13 @@ masterHealthSlugs.forEach(slug => {
             icon = '⚖️';
         }
 
+        const cleanReadable = readable.replace(/(\s+Calculator)+$/i, '').trim();
         calculators[slug] = {
-            title: `${readable} Calculator`,
+            title: `${cleanReadable} Calculator`,
             category: cat,
             icon: icon,
-            description: `Calculate and evaluate ${readable} using evidence-based medical and physiological algorithms.`,
-            tags: [readable.split(' ')[0], categoryMeta[cat]?.name || 'Health']
+            description: `Calculate and evaluate ${cleanReadable} using evidence-based medical and physiological algorithms.`,
+            tags: [cleanReadable.split(' ')[0], categoryMeta[cat]?.name || 'Health']
         };
     }
 });
